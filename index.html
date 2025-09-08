@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>요리 코치 - 단일 HTML</title>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#1f2937; --text:#e5e7eb; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", Arial, Apple SD Gothic Neo, "Malgun Gothic", sans-serif; background: linear-gradient(180deg, #0b1220, #0a0f1a); color: var(--text); }
+    header { padding: 18px 20px; border-bottom: 1px solid #111827; position: sticky; top:0; background: rgba(10,15,26,.8); backdrop-filter: blur(6px); }
+    h1 { margin:0; font-size: 20px; letter-spacing: .2px; }
+    main { display: grid; grid-template-columns: 380px 1fr; gap: 18px; padding: 18px; }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card { background: radial-gradient(1200px 400px at 10% -10%, rgba(34,197,94,.08), transparent 40%), var(--card); border: 1px solid #1f2937; border-radius: 14px; }
+    .panel { padding: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 15px; color: #a7b0bf; font-weight: 600; }
+    label { display:block; font-size: 13px; color:#b6c0d0; margin: 8px 0 6px; }
+    textarea, input[type="text"], input[type="number"], select { width:100%; background:#0b1220; color:var(--text); border:1px solid #273244; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+    textarea { min-height: 122px; resize: vertical; }
+    .row { display:flex; gap:10px; align-items:center; }
+    .row > * { flex:1; }
+    .inline { display:flex; gap:10px; flex-wrap: wrap; }
+    .chip { display:flex; align-items:center; gap:8px; padding: 8px 10px; border:1px solid #273244; background:#0b1220; color:#c9d3e4; border-radius: 999px; font-size: 13px; }
+    .chip input { accent-color: var(--accent); }
+    button { background: linear-gradient(180deg, #23c55e, #10b981); color:#052e16; border:none; border-radius: 12px; padding: 12px 14px; font-weight: 700; cursor: pointer; font-size: 15px; }
+    button.secondary { background: #0b1220; color:#cbd5e1; border:1px solid #273244; }
+    .actions { display:flex; gap:10px; justify-content: flex-end; margin-top: 8px; }
+    .result { padding: 16px; line-height: 1.6; }
+    .section { border-top: 1px dashed #223046; padding: 14px 0; }
+    .section:first-child { border-top: none; padding-top: 0; }
+    .section h3 { margin:0 0 8px; font-size: 15px; color:#93c5fd; }
+    .muted { color:#9aa8c0; }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    .kbd { background:#0b1220; border:1px solid #273244; padding:2px 6px; border-radius:6px; font-size:12px; }
+    ul { margin: 6px 0 0 18px; padding: 0; }
+    li { margin: 3px 0; }
+    .small { font-size: 12px; color:#90a1b9; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>요리 코치 (단일 HTML) · 가정식 레시피 생성기</h1>
+  </header>
+  <main>
+    <section class="card panel" aria-labelledby="input-title">
+      <h2 id="input-title">입력</h2>
+      <label for="ingredients">보유 재료 목록(줄바꿈 또는 쉼표로 구분, 예: 닭가슴살 200g, 양파 1개)</label>
+      <textarea id="ingredients" placeholder="예: 쌀 1컵, 달걀 2개, 김치 1컵, 대파 1/2대, 간장, 설탕, 식용유"></textarea>
+
+      <div class="row">
+        <div>
+          <label for="servings">인원 수(기본 1인분)</label>
+          <input id="servings" type="number" min="1" step="1" value="1" />
+        </div>
+        <div>
+          <label for="season">계절</label>
+          <select id="season">
+            <option value="auto">자동(오늘 날짜)</option>
+            <option value="spring">봄</option>
+            <option value="summer">여름</option>
+            <option value="autumn" selected>가을</option>
+            <option value="winter">겨울</option>
+          </select>
+        </div>
+      </div>
+
+      <label>조리도구 제약(옵션)</label>
+      <div class="inline" role="group" aria-label="tools">
+        <label class="chip"><input type="checkbox" id="tool-mw" /> 전자레인지만 사용 가능</label>
+        <label class="chip"><input type="checkbox" id="tool-pan" /> 프라이팬만 사용 가능</label>
+        <label class="chip"><input type="checkbox" id="tool-nooven" checked /> 오븐 없음</label>
+      </div>
+
+      <label>취향·주의</label>
+      <div class="inline">
+        <label class="chip"><input type="checkbox" id="pref-mild" /> 아이용/순하게</label>
+        <label class="chip"><input type="checkbox" id="pref-spicy" /> 맵게</label>
+        <label class="chip"><input type="checkbox" id="pref-diet" /> 다이어트</label>
+      </div>
+
+      <label for="allergy">알레르기(쉼표 구분, 예: 견과, 대두, 글루텐)</label>
+      <input id="allergy" type="text" placeholder="예: 견과, 대두" />
+
+      <div class="actions">
+        <button id="btn-demo" class="secondary" type="button">데모 재료 채우기</button>
+        <button id="btn-generate" type="button">레시피 생성</button>
+      </div>
+      <p class="small muted" style="margin-top:8px">모든 수치는 추정치이며(±10~20%), 과장 없이 보수적으로 제시합니다.</p>
+    </section>
+
+    <section class="card result" aria-live="polite" id="output">
+      <div class="muted">왼쪽 입력을 채우고 "레시피 생성"을 누르세요.</div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+
+    const nowSeason = () => {
+      const s = $('#season').value;
+      if (s !== 'auto') return s;
+      const m = new Date().getMonth() + 1;
+      if (m >= 3 && m <= 5) return 'spring';
+      if (m >= 6 && m <= 8) return 'summer';
+      if (m >= 9 && m <= 11) return 'autumn';
+      return 'winter';
+    };
+
+    const parseList = (text) => text
+      .split(/\n|,/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const hasAny = (words, pool) => words.some(w => pool.includes(w));
+    const containsWord = (line, word) => new RegExp("(^|\\s)" + word + "(\\s|$)").test(line);
+
+    const ingredientIndex = (items) => {
+      const lower = items.map(s => s.toLowerCase());
+      return {
+        raw: items,
+        lower,
+        has: (kw) => lower.some(s => s.includes(kw)),
+        amountOf: (kw, fallback) => {
+          const hit = lower.find(s => s.includes(kw));
+          if (!hit) return fallback;
+          const m = hit.match(/([0-9]+(?:\.[0-9]+)?)\s*(컵|g|ml|큰술|작은술|개|모|대|쪽|줌)/);
+          return m ? (m[1] + m[2]) : fallback;
+        },
+      };
+    };
+
+    const seasonalProduce = {
+      spring: ['달래','냉이','아스파라거스','봄동','쑥갓','두릅','완두콩'],
+      summer: ['오이','토마토','애호박','가지','옥수수','깻잎','부추'],
+      autumn: ['버섯','고구마','단호박','배추','무','시금치','대파'],
+      winter: ['무','배추','굴','시금치','대파','우엉','당근']
+    };
+
+    function chooseRecipe(inv, season, prefs) {
+      const s = season;
+      // Rule-based 선택: 재료 활용 최우선, 없으면 계절 채소 중심
+      if (inv.has('쌀') || inv.has('밥') || inv.has('현미')) {
+        if (inv.has('김치')) return '김치볶음밥';
+        if (inv.has('달걀') || inv.has('계란')) return '계란볶음밥';
+        return '야채볶음밥';
+      }
+      if (inv.has('두부')) {
+        if (inv.has('김치')) return '두부김치';
+        return '두부스테이크';
+      }
+      if (inv.has('닭') || inv.has('닭가슴살')) return '닭야채볶음';
+      if (inv.has('돼지') || inv.has('돼지고기') || inv.has('목살')) return '돼지고기볶음';
+      if (inv.has('우동') || inv.has('면') || inv.has('파스타')) return '버섯간장면';
+      // 계절 채소 기본 선택
+      if (s === 'autumn' && (inv.has('버섯') || inv.has('단호박') || inv.has('고구마'))) return '가을버섯덮밥';
+      return '채소비빔밥';
+    }
+
+    function scaleAmount(basePer1, servings) {
+      const amount = Math.round(basePer1 * servings);
+      return amount;
+    }
+
+    function roundTo(value, step) { return Math.round(value / step) * step; }
+
+    function generateSections(name, inv, servings, prefs, season) {
+      const s = season;
+      const lacks = [];
+      const want = (kw) => inv.has(kw);
+      const S = (x) => Math.max(1, Math.round(x * servings));
+
+      // 공통 베이스
+      const common = {
+        oilTsp: roundTo(1.0 * servings, 0.5),
+        soyTbsp: roundTo(1.0 * servings, 0.5),
+        gochujangTbsp: prefs.spicy ? roundTo(0.7 * servings, 0.5) : (prefs.mild ? 0 : roundTo(0.3 * servings, 0.5)),
+        sugarTsp: prefs.diet ? 0.3 * servings : 0.7 * servings
+      };
+
+      const sec = { title:'', diff:'초급', time:'15~25분(추정)', ings:[], swaps:[], steps:[], fails:[], nutrition:[], warn:[], shop:[], variants:[], summary:'', leftover:'', alts:[] };
+
+      const hasRice = inv.has('쌀') || inv.has('밥');
+      const hasEgg = inv.has('달걀') || inv.has('계란');
+      const hasKimchi = inv.has('김치');
+      const hasTofu = inv.has('두부');
+      const hasChicken = inv.has('닭') || inv.has('닭가슴살');
+      const hasPork = inv.has('돼지') || inv.has('돼지고기') || inv.has('목살');
+      const hasMush = inv.has('버섯') || inv.has('느타리') || inv.has('새송이') || inv.has('표고');
+      const hasGreen = inv.has('대파') || inv.has('쪽파') || inv.has('양파');
+
+      const seasonals = seasonalProduce[s] || [];
+
+      if (name === '김치볶음밥') {
+        sec.title = '김치볶음밥 (가정식)';
+        const riceCup = hasRice ? 1 * servings : 0; if (!hasRice) lacks.push('밥 1컵/인');
+        const kimchiCup = 0.7 * servings; const eggCnt = hasEgg ? 1 * servings : 0; if (!hasEgg) sec.swaps.push('달걀 → 생략 가능 또는 스크램블 치즈 20g로 대체');
+        sec.ings = [
+          `밥 ${riceCup ? riceCup.toFixed(1) : '1.0(추정)'}컵`,
+          `김치 ${kimchiCup.toFixed(1)}컵`,
+          `대파/양파 약 ${S(30)}g`,
+          `식용유 ${common.oilTsp}큰술(추정)`,
+          `간장 ${common.soyTbsp}큰술(추정)`,
+          ...(prefs.spicy ? [`고춧가루 0.5~1큰술(선택)`] : []),
+          ...(eggCnt ? [`달걀 ${eggCnt}개`] : [])
+        ];
+        sec.swaps.push('간장 → 굴소스 1/2로 대체 가능');
+        sec.swaps.push('김치 없으면: 볶음김치 캔, 묵은지 소량 + 설탕 1작은술');
+        sec.steps = [
+          '① 강불 1분 예열 후, 팬에 식용유, 파 넣고 파기름을 30~40초 냅니다.',
+          '② 김치와 설탕 약간을 넣고 중강불 2~3분 수분을 날리며 볶습니다.',
+          '③ 밥 투입, 간장 가장자리에 둘러 넣고 중불 2~3분 고르게 비벼가며 볶습니다.',
+          '④ 취향: 고춧가루/고추장 소량 추가, 마지막에 참기름 몇 방울.',
+          ...(hasEgg ? ['⑤ 달걀은 따로 프라이(약 중불 2~3분) 후 올립니다.'] : []),
+          '전자레인지 대체: 내열용기에 모든 재료 넣고 랩, 700W 2분 → 저어 1분 추가.'
+        ];
+        sec.fails = [
+          '밥이 질면 눌어붙음: 전날 밥 사용 또는 밥을 펼쳐 식히기.',
+          '김치 수분 과다: 충분히 볶아 수분 제거.',
+        ];
+        sec.nutrition = [
+          `에너지(추정): ${S(550)} kcal`,
+          `탄수화물 ${S(80)} g, 단백질 ${S(12)} g, 지방 ${S(18)} g (±20%)`
+        ];
+        if (hasChicken) sec.warn.push('가금류는 중심온도 75℃ 이상 조리 필요');
+        if (hasPork) sec.warn.push('돼지고기는 중심온도 71℃ 이상 조리 필요');
+        const allergy = parseList($('#allergy').value.toLowerCase());
+        if (allergy.includes('대두')) sec.warn.push('간장(대두) 주의: 타마리/코코아미노 대체 고려');
+        sec.variants = [
+          '맵게: 고춧가루 1큰술 또는 청양고추 1/2개 추가',
+          '아이: 간장 10% 감량, 김치는 물에 한 번 헹궈 사용',
+          '다이어트: 밥 30% 감량, 곤약밥 50% 섞기'
+        ];
+        sec.summary = '김치와 밥만 있어도 가능한 15분 가정식 볶음밥.';
+        sec.leftover = '남은 대파·김치로 김치계란국: 김치 1/2컵+물 400ml 끓이고 달걀 풀어 완성(7분).';
+        sec.shop = lacks;
+        if (lacks.length) {
+          sec.alts = [
+            '대안1) 두부김치: 두부 1모 데쳐 물기 제거 후 김치볶음 올리기(10분).',
+            '대안2) 버섯간장덮밥(밥 없으면 우동/면으로 전환): 버섯+양파 간장볶음 후 삶은 면에 비빔.'
+          ];
+        }
+      } else if (name === '계란볶음밥' || name === '야채볶음밥') {
+        sec.title = name;
+        const riceCup = hasRice ? 1 * servings : 0; if (!hasRice) lacks.push('밥 1컵/인');
+        const eggCnt = hasEgg ? 2 * servings : 0; if (!hasEgg) lacks.push('달걀 2개/인');
+        sec.ings = [
+          `밥 ${riceCup ? riceCup.toFixed(1) : '1.0(추정)'}컵`,
+          ...(eggCnt ? [`달걀 ${eggCnt}개`] : ['두부 100g(달걀 대체)']),
+          `양파/대파 ${S(40)}g`,
+          `간장 ${common.soyTbsp}큰술(추정)`,
+          `식용유 ${common.oilTsp}큰술(추정)`
+        ];
+        sec.swaps.push('밥 → 귀리밥/현미밥 가능');
+        sec.steps = [
+          '강불 예열 1분, 식용유 두르고 파·양파 40초.',
+          '달걀 휘젓다 반숙일 때 밥 투입, 중불 2~3분.',
+          '간장 둘러 넣고 고루 볶아 마무리.',
+          '전자레인지: 내열볼에 재료 모두 넣고 700W 2분 → 저어 1분.'
+        ];
+        sec.fails = ['밥알 뭉침: 밥을 펼쳐 식히거나 기름을 약간 추가.'];
+        sec.nutrition = [`에너지(추정): ${S(520)} kcal`];
+        sec.variants = [
+          prefs.spicy ? '청양고추 1/2개 추가' : '아이: 간장 10% 감량',
+          prefs.diet ? '밥 30% 감량, 채소 50% 증량' : '참기름 1작은술 추가'
+        ];
+        sec.summary = '부담 없고 빠른 기본 볶음밥.';
+        sec.leftover = '남은 대파로 파무침(2분): 파채+고춧가루+식초+설탕 약간.';
+        sec.shop = lacks;
+        if (lacks.length) sec.alts = ['대안1) 채소비빔밥', '대안2) 두부스테이크'];
+      } else if (name === '두부스테이크' || name === '두부김치') {
+        sec.title = name;
+        const tofu = hasTofu ? S(300) : 0; if (!hasTofu) lacks.push('두부 300g/인');
+        sec.ings = [
+          `두부 ${tofu || S(300)}g(추정)`,
+          `양파 ${S(40)}g`,
+          `간장 ${common.soyTbsp}큰술(추정)`,
+          `식용유 ${common.oilTsp}큰술(추정)`,
+          ...(name==='두부김치' ? [`김치 ${S(120)}g`] : []),
+        ];
+        sec.swaps.push('두부 없음 → 달걀지단/구운버섯으로 대체');
+        sec.steps = [
+          '두부는 키친타월로 물기 제거, 1.5cm 두께로 썰기.',
+          '중불로 3~4분씩 앞뒤로 노릇하게 굽기.',
+          ...(name==='두부김치' ? ['김치는 별도팬에 2~3분 볶아 올리기.'] : ['간장·설탕 약간 섞어 소스 끓여 끼얹기.']),
+          '전자레인지: 두부를 돌기(700W 2분) 후 팬 구이 시간 단축.'
+        ];
+        sec.fails = ['두부 부서짐: 충분한 수분 제거, 팬 예열 후 굽기.'];
+        sec.nutrition = [`에너지(추정): ${S(350)} kcal, 단백질 ${S(24)} g`];
+        sec.variants = ['맵게: 고춧가루 1작은술', '아이: 간장 10% 감량', '다이어트: 기름 최소화, 에어프라이어 180℃ 10분(가능 시)'];
+        sec.summary = '담백하고 쉬운 단백질 메인.';
+        sec.leftover = '남은 두부로 두부달걀탕: 물 400ml+간장 약간+달걀 풀어 5분.';
+        sec.shop = lacks;
+        if (lacks.length) sec.alts = ['대안1) 김치볶음밥', '대안2) 버섯간장덮밥'];
+      } else if (name === '닭야채볶음' || name === '돼지고기볶음') {
+        sec.title = name;
+        const meatKw = name.includes('닭') ? '닭' : '돼지고기';
+        const need = S(180); if (!(inv.has('닭')||inv.has('닭가슴살')||inv.has('돼지')||inv.has('돼지고기'))) lacks.push(`${meatKw} ${need}g/인`);
+        sec.ings = [
+          `${meatKw} ${need}g(추정)`,
+          `양파/대파 ${S(60)}g`,
+          `버섯 ${hasMush?S(80):S(60)}g`,
+          `간장 ${roundTo(1.5*servings,0.5)}큰술`,
+          `식용유 ${common.oilTsp}큰술`,
+          ...(prefs.spicy ? [`고추장 ${common.gochujangTbsp}큰술`] : [])
+        ];
+        sec.swaps.push('간장 → 소금+후추로 대체 가능');
+        sec.steps = [
+          '강불 1분 예열, 기름 두르고 고기 2분 겉면 색 내기.',
+          '중불로 내려 양파·버섯 넣고 3~4분 볶기.',
+          '간장/소스 넣고 1~2분 더 졸여 마무리.',
+          '전자레인지: 고기 얇게 썰어 소스와 버무려 700W 2분 → 저어 1분.'
+        ];
+        sec.fails = ['수분 과다로 삶아짐: 한 번에 너무 많이 넣지 않기, 강불 유지.'];
+        const meatWarn = name.includes('닭') ? '가금류는 중심온도 75℃ 이상 조리 필요' : '돼지고기는 중심온도 71℃ 이상 조리 필요';
+        sec.warn = [meatWarn];
+        sec.nutrition = [`에너지(추정): ${S(430)} kcal, 단백질 ${S(35)} g`];
+        sec.variants = ['맵게: 고춧가루 1큰술', '아이: 간장 10% 감량, 후추 최소화', '다이어트: 기름 최소, 채소 2배'];
+        sec.summary = '단백질·채소 균형 잡힌 간편 볶음.';
+        sec.leftover = '남은 볶음으로 김치와 함께 볶아 볶음밥(10분).';
+        sec.shop = lacks;
+        if (lacks.length) sec.alts = ['대안1) 두부스테이크', '대안2) 채소비빔밥'];
+      } else if (name === '가을버섯덮밥' || name === '버섯간장면' || name === '채소비빔밥') {
+        sec.title = name;
+        const baseCarb = hasRice ? '밥' : (inv.has('우동')||inv.has('면')||inv.has('파스타') ? '면' : '밥');
+        if (baseCarb === '밥' && !hasRice) lacks.push('밥 1컵/인');
+        if (baseCarb === '면' && !(inv.has('우동')||inv.has('면')||inv.has('파스타'))) lacks.push('우동/면 120g/인');
+        sec.ings = [
+          baseCarb === '밥' ? `밥 ${servings.toFixed(1)}컵(추정)` : `면 ${S(120)}g(추정)`,
+          `버섯 ${hasMush?S(120):S(80)}g`,
+          `양파/대파 ${S(50)}g`,
+          `간장 ${roundTo(1.2*servings,0.5)}큰술`,
+          `식용유 ${common.oilTsp}큰술`
+        ];
+        sec.swaps.push('버섯 종류 무관, 혼합 권장');
+        sec.steps = [
+          '강불 예열 1분 → 기름 소량 → 버섯 넣고 2분 수분 날리며 볶기.',
+          '양파·대파 추가 2분, 간장 둘러 1분 졸이기.',
+          baseCarb==='밥' ? '밥 위에 올려 비벼 먹기.' : '삶은 면과 고루 비비기.',
+          '전자레인지: 버섯+양파+간장을 내열그릇 700W 2분 → 저어 1분.'
+        ];
+        sec.fails = ['버섯 물기: 센 불에서 먼저 수분을 날릴 것.'];
+        sec.nutrition = [`에너지(추정): ${S(420)} kcal`];
+        sec.variants = [
+          prefs.spicy ? '청양고추/후추 추가' : '아이: 간장 10% 감량',
+          prefs.diet ? '밥·면 25% 감량, 버섯 50% 증량' : '버터 1작은술로 풍미'
+        ];
+        sec.summary = '계절 버섯 풍미를 살린 간단 덮밥/면.';
+        sec.leftover = '남은 버섯으로 간장버터구이(5분).';
+        sec.shop = lacks;
+        if (lacks.length) sec.alts = ['대안1) 두부스테이크', '대안2) 계란볶음밥'];
+      }
+
+      // ⑧ 장보기 체크리스트(부족 재료)와 마지막 쉼표 리스트는 shop 사용
+      // ⑦ 영양·알레르기 경고: 공통
+      const allergyList = parseList($('#allergy').value.toLowerCase());
+      if (allergyList.includes('글루텐')) sec.warn.push('간장(글루텐 함유 가능) → 글루텐프리 간장 대체 권장');
+      if (allergyList.includes('대두')) sec.warn.push('간장(대두) 주의');
+
+      // ⑨ 변형옵션 추가 통합
+      sec.variants.push(
+        prefs.spicy ? '추가 맵게: 고추기름 1작은술' : '순하게: 고춧가루/고추장 생략',
+        prefs.diet ? '다이어트: 기름 30% 감량, 단백질 보강(닭가슴살/두부)' : '일반: 참기름/버터로 풍미 보강'
+      );
+
+      return sec;
+    }
+
+    function renderSection(sec) {
+      const shoppingCSV = (sec.shop && sec.shop.length) ? sec.shop.join(', ') : '';
+      const lines = [];
+      const push = (html) => lines.push(`<div class=\"section\">${html}</div>`);
+      lines.push(`<div class=\"section\"><h3>① 제목</h3><div>${sec.title}</div></div>`);
+      lines.push(`<div class=\"section\"><h3>② 난이도·예상시간</h3><div>${sec.diff} · ${sec.time}</div></div>`);
+      lines.push(`<div class=\"section\"><h3>③ 재료</h3><ul>${sec.ings.map(i=>`<li>${i}</li>`).join('')}</ul><div class=\"small muted\">(모든 수치 추정치)</div></div>`);
+      lines.push(`<div class=\"section\"><h3>④ 대체재/추가하면 좋은 것</h3><ul>${sec.swaps.map(i=>`<li>${i}</li>`).join('') || '<li>필요 시 간장→소금, 김치→아삭채소</li>'}</ul></div>`);
+      lines.push(`<div class=\"section\"><h3>⑤ 조리순서(불세기·온도·타이머)</h3><ul>${sec.steps.map(i=>`<li>${i}</li>`).join('')}</ul></div>`);
+      lines.push(`<div class=\"section\"><h3>⑥ 실패포인트·TIP</h3><ul>${sec.fails.map(i=>`<li>${i}</li>`).join('') || '<li>재료 수분 충분히 날리기</li>'}</ul></div>`);
+      const warnList = (sec.warn && sec.warn.length) ? sec.warn : [];
+      warnList.push('안전온도: 가금류 75℃, 돼지고기 71℃ 준수');
+      lines.push(`<div class=\"section\"><h3>⑦ 영양·알레르기 경고</h3><ul>${[...sec.nutrition, ...warnList.map(w=>`⚠ ${w}`)].map(i=>`<li>${i}</li>`).join('')}</ul></div>`);
+      lines.push(`<div class=\"section\"><h3>⑧ 장보기 체크리스트</h3><ul>${(sec.shop && sec.shop.length) ? sec.shop.map(i=>`<li>${i}</li>`).join('') : '<li>추가 구매 불필요</li>'}</ul>${shoppingCSV ? `<div class=\"small mono\">CSV: ${shoppingCSV}</div>` : ''}<div class=\"actions\">${shoppingCSV ? `<button class=\"secondary\" type=\"button\" id=\"copy-csv\">복사</button>`:''}</div></div>`);
+      lines.push(`<div class=\"section\"><h3>⑨ 변형옵션(맵게/아이/다이어트)</h3><ul>${sec.variants.map(i=>`<li>${i}</li>`).join('')}</ul></div>`);
+      if (sec.alts && sec.alts.length) lines.push(`<div class=\"section\"><h3>부족 재료 대안 2가지</h3><ul>${sec.alts.map(i=>`<li>${i}</li>`).join('')}</ul></div>`);
+      lines.push(`<div class=\"section\"><h3>한 줄 요약</h3><div>${sec.summary}</div></div>`);
+      lines.push(`<div class=\"section\"><h3>남은 재료로 간단 반찬 1개</h3><div>${sec.leftover}</div></div>`);
+      lines.push(`<div class=\"section\"><span class=\"small muted\">마지막 쉼표 구분 쇼핑리스트</span><div class=\"mono\">${shoppingCSV || ''}</div></div>`);
+      $('#output').innerHTML = lines.join('');
+      if (shoppingCSV) {
+        const btn = $('#copy-csv');
+        if (btn) btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(shoppingCSV); btn.textContent = '복사됨'; setTimeout(()=>btn.textContent='복사', 1400); } catch { alert('복사 실패'); }
+        });
+      }
+    }
+
+    function generate() {
+      const ingredients = parseList($('#ingredients').value);
+      const inv = ingredientIndex(ingredients);
+      const servings = Math.max(1, parseInt($('#servings').value || '1', 10));
+      const season = nowSeason();
+      const prefs = { mild: $('#pref-mild').checked, spicy: $('#pref-spicy').checked, diet: $('#pref-diet').checked };
+
+      const chosen = chooseRecipe(inv, season, prefs);
+      const sections = generateSections(chosen, inv, servings, prefs, season);
+      renderSection(sections);
+    }
+
+    $('#btn-generate').addEventListener('click', generate);
+    $('#btn-demo').addEventListener('click', () => {
+      $('#ingredients').value = [
+        '밥 1컵','김치 1컵','달걀 2개','대파 1/2대','양파 1/2개','간장','설탕','식용유','버섯 100g'
+      ].join(', ');
+      $('#servings').value = 1;
+      $('#pref-mild').checked = false;
+      $('#pref-spicy').checked = true;
+      $('#pref-diet').checked = false;
+      $('#allergy').value = '';
+    });
+
+    // Initial demo auto-fill for convenience on first load
+    if (!$('#ingredients').value.trim()) { $('#btn-demo').click(); }
+  </script>
+</body>
+</html>
+
+
